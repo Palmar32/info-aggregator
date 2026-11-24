@@ -1,4 +1,5 @@
 import requests
+from datetime import datetime
 
 class WeatherClient:
     def __init__(self, city: str, lat: float, lon: float):
@@ -17,6 +18,9 @@ class WeatherClient:
             return {"city": self.city, "temperature": current["temperature"], "windspeed": current["windspeed"]}
         except requests.RequestException as e:
             print(f"Ошибка запроса погоды: {e}")
+            return None
+        except KeyError as e:
+            print(f"Ошибка формата ответа: {e}")
             return None
 
 class CurrencyClient:
@@ -37,11 +41,27 @@ class CurrencyClient:
         except requests.RequestException as e:
             print(f"Ошибка запроса курса валют: {e}")
             return None
+        except KeyError as e:
+            print(f"Ошибка формата ответа: {e}")
+            return None
+
+def print_report(weather: dict | None, rates: dict | None) -> None:
+    now = datetime.now().strftime("%d.%m.%Y %H:%M")
+    print(f"Статистика {now}")
+    if weather:
+        print(f"Город: {weather['city']}, температура: {weather['temperature']}°C, скорость ветра: {weather['windspeed']} км/ч")
+    else:
+        print("Погода: нет данных")
+    if rates:
+        print("Курсы валют:")
+        for code, rate in rates.items():
+            print(f" {code}: {rate} ₽")
+    else:
+        print("Курсы валют: нет данных")
 
 if __name__ == "__main__":
     c = CurrencyClient()
     w = WeatherClient("Москва", 55.75, 37.61)
     weather = w.fetch_weather()
     rates = c.fetch_rates()
-    print(weather)
-    print(rates)
+    print_report(weather, rates)
